@@ -25,6 +25,23 @@ import { PersonChangedError, PersonNotUpdatedError } from '@/utils/writeErrors'
  * readable, or readable with the same `updated_at`) from a concurrent edit
  * (readable with another `updated_at`). Returns the error to throw.
  */
+function normalizeTimestampMs(value: string | undefined): number | null {
+  if (!value) return null
+  const ms = Date.parse(value)
+  return Number.isNaN(ms) ? null : ms
+}
+
+function isSameTimestamp(
+  a: string | undefined,
+  b: string | undefined
+): boolean {
+  if (!a || !b) return false
+  if (a === b) return true
+  const msA = normalizeTimestampMs(a)
+  const msB = normalizeTimestampMs(b)
+  return msA !== null && msB !== null && msA === msB
+}
+
 async function explainRefusedUpdate(
   supabase: SupabaseClient,
   personId: string,
@@ -36,7 +53,11 @@ async function explainRefusedUpdate(
     .eq('id', personId)
     .maybeSingle()
   if (error) return error as unknown as Error
-  if (!data || !expectedUpdatedAt || data.updated_at === expectedUpdatedAt) {
+  if (
+    !data ||
+    !expectedUpdatedAt ||
+    isSameTimestamp(data.updated_at, expectedUpdatedAt)
+  ) {
     return new PersonNotUpdatedError()
   }
   return new PersonChangedError()
