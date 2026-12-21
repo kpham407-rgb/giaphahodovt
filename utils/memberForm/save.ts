@@ -146,9 +146,9 @@ export async function saveMember(
         )
       )
       .eq('id', currentPersonId)
-    if (initialData?.updated_at) {
-      update = update.eq('updated_at', initialData.updated_at)
-    }
+    //if (initialData?.updated_at) {
+     // update = update.eq('updated_at', initialData.updated_at)
+    //}
     const { data: updated, error: updateError } =
       await update.select('id, updated_at')
     if (updateError) throw updateError
